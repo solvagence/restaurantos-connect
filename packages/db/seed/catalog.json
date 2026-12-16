@@ -1,0 +1,1173 @@
+{
+ "menu": [
+  {
+   "id": "mandi-chicken",
+   "cat": "biryani",
+   "name": "Royal Chicken Mandi Platter",
+   "desc": "Whole charcoal-smoked chicken on saffron mandi rice with cashews, raisins, carrot petals, house red and green chutneys. Made for sharing.",
+   "image": "./img/ib-mandi-chicken-mandi-platter.webp",
+   "portions": [
+    [
+     "Half (serves 2)",
+     649
+    ],
+    [
+     "Full (serves 4)",
+     1199
+    ]
+   ],
+   "veg": false,
+   "spice": 1,
+   "tags": [
+    "Signature",
+    "Sharing"
+   ],
+   "rating": null,
+   "serves": "2-4",
+   "time": 35,
+   "active": true,
+   "archived": false,
+   "order": 0
+  },
+  {
+   "id": "imperial-special",
+   "cat": "biryani",
+   "name": "Imperial Special Kebab Biryani",
+   "desc": "Our crown jewel: dum biryani layered with malai tikka, seekh kebab, tandoori leg and egg. Served with raita and salan.",
+   "image": "./img/ib-biryani-imperial-special-kebab-biryani.webp",
+   "portions": [
+    [
+     "Single",
+     349
+    ],
+    [
+     "Family (3)",
+     949
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [
+    "Signature",
+    "Chef’s Pick"
+   ],
+   "rating": null,
+   "time": 25,
+   "active": true,
+   "archived": false,
+   "order": 1
+  },
+  {
+   "id": "chicken-dum",
+   "cat": "biryani",
+   "name": "Chicken Dum Biryani",
+   "desc": "Long-grain basmati, slow-sealed on dum with tender chicken, golden birista and a boiled egg.",
+   "image": "./img/ib-biryani-chicken-dum-biryani-egg.webp",
+   "portions": [
+    [
+     "Half",
+     149
+    ],
+    [
+     "Full",
+     229
+    ],
+    [
+     "Family (3)",
+     629
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [
+    "Bestseller"
+   ],
+   "rating": null,
+   "time": 20,
+   "active": true,
+   "archived": false,
+   "order": 2
+  },
+  {
+   "id": "hyderabadi-chicken",
+   "cat": "biryani",
+   "name": "Hyderabadi Chicken Biryani",
+   "desc": "Kacchi-style leg-piece biryani with fresh mint, green chilli and a sharper spice lift.",
+   "image": "./img/ib-biryani-hyderabadi-chicken-biryani.webp",
+   "portions": [
+    [
+     "Single",
+     249
+    ],
+    [
+     "Family (3)",
+     689
+    ]
+   ],
+   "veg": false,
+   "spice": 3,
+   "tags": [],
+   "rating": null,
+   "time": 22,
+   "active": true,
+   "archived": false,
+   "order": 3
+  },
+  {
+   "id": "mutton-dum",
+   "cat": "biryani",
+   "name": "Mutton Dum Biryani",
+   "desc": "Tender bone-in mutton, aged basmati, kewra and saffron, finished with birista and egg.",
+   "image": "./img/ib-biryani-mutton-dum-biryani.webp",
+   "portions": [
+    [
+     "Single",
+     329
+    ],
+    [
+     "Family (3)",
+     899
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [
+    "Bestseller"
+   ],
+   "rating": null,
+   "time": 25,
+   "active": true,
+   "archived": false,
+   "order": 4
+  },
+  {
+   "id": "mutton-nalli",
+   "cat": "biryani",
+   "name": "Mutton Nalli Biryani",
+   "desc": "Marrow-rich nalli bone cooked into the rice for a deeper, royal flavour.",
+   "image": "./img/ib-biryani-mutton-nalli-biryani.webp",
+   "portions": [
+    [
+     "Single",
+     399
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [
+    "Chef’s Pick"
+   ],
+   "rating": null,
+   "time": 28,
+   "active": true,
+   "archived": false,
+   "order": 5
+  },
+  {
+   "id": "mutton-seekh-biryani",
+   "cat": "biryani",
+   "name": "Mutton Seekh Kebab Biryani",
+   "desc": "Dum biryani crowned with smoky mutton seekh kebabs and egg.",
+   "image": "./img/ib-biryani-mutton-seekh-kebab-biryani.webp",
+   "portions": [
+    [
+     "Single",
+     379
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [],
+   "rating": null,
+   "time": 25,
+   "active": true,
+   "archived": false,
+   "order": 6
+  },
+  {
+   "id": "mixed-grill",
+   "cat": "tandoor",
+   "name": "Imperial Mixed Grill Platter",
+   "desc": "Seekh, malai tikka, chicken tikka, tandoori leg and mutton chops on one royal platter.",
+   "image": "./img/ib-tandoor-imperial-mixed-grill-platter.webp",
+   "portions": [
+    [
+     "Platter (serves 3)",
+     999
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [
+    "Signature",
+    "Sharing"
+   ],
+   "rating": null,
+   "time": 30,
+   "active": true,
+   "archived": false,
+   "order": 7
+  },
+  {
+   "id": "tandoori-chicken",
+   "cat": "tandoor",
+   "name": "Tandoori Chicken",
+   "desc": "Clay-oven chicken in a two-day yoghurt and Kashmiri chilli marinade.",
+   "image": "./img/ib-tandoor-tandoori-chicken-full.webp",
+   "portions": [
+    [
+     "Half",
+     249
+    ],
+    [
+     "Full",
+     449
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [
+    "Bestseller"
+   ],
+   "rating": null,
+   "time": 25,
+   "active": true,
+   "archived": false,
+   "order": 8
+  },
+  {
+   "id": "afghani-chicken",
+   "cat": "tandoor",
+   "name": "Afghani Chicken",
+   "desc": "Cream, cashew and black pepper marinade, charred then glazed in malai.",
+   "image": "./img/ib-tandoor-afghani-chicken.webp",
+   "portions": [
+    [
+     "Half",
+     279
+    ],
+    [
+     "Full",
+     499
+    ]
+   ],
+   "veg": false,
+   "spice": 1,
+   "tags": [],
+   "rating": null,
+   "time": 25,
+   "active": true,
+   "archived": false,
+   "order": 9
+  },
+  {
+   "id": "chicken-tikka",
+   "cat": "tandoor",
+   "name": "Chicken Tikka",
+   "desc": "Boneless chicken, mustard oil and spice rub, smoked over coal.",
+   "image": "./img/ib-tandoor-chicken-tikka.webp",
+   "portions": [
+    [
+     "8 pcs",
+     299
+    ]
+   ],
+   "veg": false,
+   "spice": 3,
+   "tags": [],
+   "rating": null,
+   "time": 18,
+   "active": true,
+   "archived": false,
+   "order": 10
+  },
+  {
+   "id": "cheese-tikka",
+   "cat": "tandoor",
+   "name": "Cheese Chicken Tikka",
+   "desc": "Saffron-tinted tikka finished with melting cheese.",
+   "image": "./img/ib-tandoor-cheese-chicken-tikka.webp",
+   "portions": [
+    [
+     "8 pcs",
+     349
+    ]
+   ],
+   "veg": false,
+   "spice": 1,
+   "tags": [],
+   "rating": null,
+   "time": 18,
+   "active": true,
+   "archived": false,
+   "order": 11
+  },
+  {
+   "id": "malai-tikka",
+   "cat": "tandoor",
+   "name": "Chicken Malai Tikka",
+   "desc": "Silky cream-and-cheese marinade, cardamom and white pepper.",
+   "image": "./img/ib-tandoor-chicken-malai-tikka.webp",
+   "portions": [
+    [
+     "8 pcs",
+     329
+    ]
+   ],
+   "veg": false,
+   "spice": 1,
+   "tags": [
+    "Mild"
+   ],
+   "rating": null,
+   "time": 18,
+   "active": true,
+   "archived": false,
+   "order": 12
+  },
+  {
+   "id": "garlic-tikka",
+   "cat": "tandoor",
+   "name": "Lahsuni Chicken Tikka",
+   "desc": "Roasted garlic, coriander and green chilli, kissed by the tandoor.",
+   "image": "./img/ib-tandoor-garlic-chicken-tikka.webp",
+   "portions": [
+    [
+     "8 pcs",
+     319
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [],
+   "rating": null,
+   "time": 18,
+   "active": true,
+   "archived": false,
+   "order": 13
+  },
+  {
+   "id": "reshmi-kebab",
+   "cat": "tandoor",
+   "name": "Chicken Reshmi Kebab",
+   "desc": "Velvet-soft chicken with herbs and hung curd.",
+   "image": "./img/ib-tandoor-chicken-reshmi-kebab.webp",
+   "portions": [
+    [
+     "8 pcs",
+     319
+    ]
+   ],
+   "veg": false,
+   "spice": 1,
+   "tags": [],
+   "rating": null,
+   "time": 18,
+   "active": true,
+   "archived": false,
+   "order": 14
+  },
+  {
+   "id": "mutton-chops",
+   "cat": "tandoor",
+   "name": "Tandoori Mutton Chops",
+   "desc": "French-cut chops, raw papaya tenderised, smoked to the bone.",
+   "image": "./img/ib-tandoor-mutton-chops.webp",
+   "portions": [
+    [
+     "4 pcs",
+     499
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [
+    "Chef’s Pick"
+   ],
+   "rating": null,
+   "time": 28,
+   "active": true,
+   "archived": false,
+   "order": 15
+  },
+  {
+   "id": "mutton-seekh",
+   "cat": "tandoor",
+   "name": "Mutton Seekh Kebab",
+   "desc": "Hand-minced mutton with ginger, mint and roasted spices on skewers.",
+   "image": "./img/ib-tandoor-mutton-seekh-kebab.webp",
+   "portions": [
+    [
+     "4 pcs",
+     379
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [],
+   "rating": null,
+   "time": 20,
+   "active": true,
+   "archived": false,
+   "order": 16
+  },
+  {
+   "id": "paneer-tikka",
+   "cat": "tandoor",
+   "name": "Paneer Tikka",
+   "desc": "Fresh paneer, capsicum and onion in tandoori masala.",
+   "image": "./img/ib-veg-paneer-tikka.webp",
+   "portions": [
+    [
+     "8 pcs",
+     279
+    ]
+   ],
+   "veg": true,
+   "spice": 2,
+   "tags": [],
+   "rating": null,
+   "time": 15,
+   "active": true,
+   "archived": false,
+   "order": 17
+  },
+  {
+   "id": "butter-chicken",
+   "cat": "curry",
+   "name": "Butter Chicken",
+   "desc": "Tandoori chicken in a velvety tomato, butter and cream makhani.",
+   "image": "./img/ib-curry-butter-chicken.webp",
+   "portions": [
+    [
+     "Half",
+     199
+    ],
+    [
+     "Full",
+     329
+    ]
+   ],
+   "veg": false,
+   "spice": 1,
+   "tags": [
+    "Bestseller"
+   ],
+   "rating": null,
+   "time": 20,
+   "active": true,
+   "archived": false,
+   "order": 18
+  },
+  {
+   "id": "nalli-nihari",
+   "cat": "curry",
+   "name": "Mutton Nalli Nihari",
+   "desc": "Overnight slow-cooked shank in a rich, bone-marrow gravy with ginger juliennes.",
+   "image": "./img/ib-curry-mutton-nalli-nihari.webp",
+   "portions": [
+    [
+     "Single",
+     429
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [
+    "Chef’s Pick"
+   ],
+   "rating": null,
+   "time": 20,
+   "active": true,
+   "archived": false,
+   "order": 19
+  },
+  {
+   "id": "mutton-paya",
+   "cat": "curry",
+   "name": "Mutton Paya",
+   "desc": "Slow-simmered trotters in a spiced, lemony shorba. A winter-morning classic.",
+   "image": "./img/ib-curry-mutton-paya.webp",
+   "portions": [
+    [
+     "Single",
+     349
+    ]
+   ],
+   "veg": false,
+   "spice": 3,
+   "tags": [],
+   "rating": null,
+   "time": 15,
+   "active": true,
+   "archived": false,
+   "order": 20
+  },
+  {
+   "id": "mutton-korma",
+   "cat": "curry",
+   "name": "Mutton Korma with Egg",
+   "desc": "Shahi korma of fried onion, yoghurt and whole spices.",
+   "image": "./img/ib-curry-mutton-korma-egg.webp",
+   "portions": [
+    [
+     "Half",
+     239
+    ],
+    [
+     "Full",
+     379
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [],
+   "rating": null,
+   "time": 20,
+   "active": true,
+   "archived": false,
+   "order": 21
+  },
+  {
+   "id": "mutton-bhuna",
+   "cat": "curry",
+   "name": "Mutton Bhuna Masala",
+   "desc": "Patiently roasted masala clinging to tender mutton.",
+   "image": "./img/ib-curry-mutton-bhuna-masala.webp",
+   "portions": [
+    [
+     "Half",
+     249
+    ],
+    [
+     "Full",
+     389
+    ]
+   ],
+   "veg": false,
+   "spice": 3,
+   "tags": [],
+   "rating": null,
+   "time": 22,
+   "active": true,
+   "archived": false,
+   "order": 22
+  },
+  {
+   "id": "kadai-chicken",
+   "cat": "curry",
+   "name": "Kadai Chicken",
+   "desc": "Wok-tossed with whole red chillies, coriander seed and ginger.",
+   "image": "./img/ib-curry-kadai-chicken.webp",
+   "portions": [
+    [
+     "Half",
+     189
+    ],
+    [
+     "Full",
+     309
+    ]
+   ],
+   "veg": false,
+   "spice": 3,
+   "tags": [],
+   "rating": null,
+   "time": 18,
+   "active": true,
+   "archived": false,
+   "order": 23
+  },
+  {
+   "id": "chicken-handi",
+   "cat": "curry",
+   "name": "Chicken Handi",
+   "desc": "Earthen-pot gravy with green chillies and fresh coriander.",
+   "image": "./img/ib-curry-chicken-handi.webp",
+   "portions": [
+    [
+     "Half",
+     199
+    ],
+    [
+     "Full",
+     319
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [],
+   "rating": null,
+   "time": 18,
+   "active": true,
+   "archived": false,
+   "order": 24
+  },
+  {
+   "id": "methi-chicken",
+   "cat": "curry",
+   "name": "Methi Chicken Masala",
+   "desc": "Fenugreek-scented masala with a swirl of cream.",
+   "image": "./img/ib-curry-methi-chicken-masala.webp",
+   "portions": [
+    [
+     "Half",
+     189
+    ],
+    [
+     "Full",
+     299
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [],
+   "rating": null,
+   "time": 18,
+   "active": true,
+   "archived": false,
+   "order": 25
+  },
+  {
+   "id": "hariyali-malai",
+   "cat": "curry",
+   "name": "Chicken Hariyali Malai",
+   "desc": "Mint, coriander and cream in a gentle green gravy.",
+   "image": "./img/ib-curry-chicken-hariyali-malai.webp",
+   "portions": [
+    [
+     "Half",
+     199
+    ],
+    [
+     "Full",
+     319
+    ]
+   ],
+   "veg": false,
+   "spice": 1,
+   "tags": [],
+   "rating": null,
+   "time": 18,
+   "active": true,
+   "archived": false,
+   "order": 26
+  },
+  {
+   "id": "shahi-korma",
+   "cat": "curry",
+   "name": "Chicken Shahi Korma",
+   "desc": "Cashew, saffron and cream, the Mughal court way.",
+   "image": "./img/ib-curry-chicken-shahi-korma.webp",
+   "portions": [
+    [
+     "Half",
+     209
+    ],
+    [
+     "Full",
+     329
+    ]
+   ],
+   "veg": false,
+   "spice": 1,
+   "tags": [],
+   "rating": null,
+   "time": 18,
+   "active": true,
+   "archived": false,
+   "order": 27
+  },
+  {
+   "id": "badami-korma",
+   "cat": "curry",
+   "name": "Murgh Badami Korma",
+   "desc": "Almond-rich korma finished with toasted flakes.",
+   "image": "./img/ib-curry-murgh-badami-korma.webp",
+   "portions": [
+    [
+     "Half",
+     219
+    ],
+    [
+     "Full",
+     339
+    ]
+   ],
+   "veg": false,
+   "spice": 1,
+   "tags": [],
+   "rating": null,
+   "time": 18,
+   "active": true,
+   "archived": false,
+   "order": 28
+  },
+  {
+   "id": "paneer-butter",
+   "cat": "veg",
+   "name": "Paneer Butter Masala",
+   "desc": "Soft paneer in a buttery tomato makhani.",
+   "image": "./img/ib-veg-paneer-butter-masala.webp",
+   "portions": [
+    [
+     "Half",
+     169
+    ],
+    [
+     "Full",
+     269
+    ]
+   ],
+   "veg": true,
+   "spice": 1,
+   "tags": [
+    "Bestseller"
+   ],
+   "rating": null,
+   "time": 15,
+   "active": true,
+   "archived": false,
+   "order": 29
+  },
+  {
+   "id": "shahi-paneer",
+   "cat": "veg",
+   "name": "Shahi Paneer",
+   "desc": "Royal cashew and cream gravy with cardamom.",
+   "image": "./img/ib-veg-shahi-paneer.webp",
+   "portions": [
+    [
+     "Half",
+     179
+    ],
+    [
+     "Full",
+     279
+    ]
+   ],
+   "veg": true,
+   "spice": 1,
+   "tags": [],
+   "rating": null,
+   "time": 15,
+   "active": true,
+   "archived": false,
+   "order": 30
+  },
+  {
+   "id": "matar-paneer",
+   "cat": "veg",
+   "name": "Matar Paneer",
+   "desc": "Home-style paneer and green peas curry.",
+   "image": "./img/ib-veg-matar-paneer.webp",
+   "portions": [
+    [
+     "Half",
+     149
+    ],
+    [
+     "Full",
+     239
+    ]
+   ],
+   "veg": true,
+   "spice": 2,
+   "tags": [],
+   "rating": null,
+   "time": 15,
+   "active": true,
+   "archived": false,
+   "order": 31
+  },
+  {
+   "id": "bread-basket",
+   "cat": "bread",
+   "name": "Imperial Bread Basket",
+   "desc": "Butter naan, garlic naan and laccha paratha, fresh from the tandoor.",
+   "image": "./img/ib-bread-assorted-naan-basket.webp",
+   "portions": [
+    [
+     "Basket (4 pcs)",
+     199
+    ]
+   ],
+   "veg": true,
+   "spice": 0,
+   "tags": [],
+   "rating": null,
+   "time": 10,
+   "active": true,
+   "archived": false,
+   "order": 32
+  },
+  {
+   "id": "butter-naan",
+   "cat": "bread",
+   "name": "Butter Naan",
+   "desc": "Pillowy tandoor naan brushed with butter.",
+   "image": "./img/ib-bread-butter-naan.webp",
+   "portions": [
+    [
+     "1 pc",
+     49
+    ]
+   ],
+   "veg": true,
+   "spice": 0,
+   "tags": [],
+   "rating": null,
+   "time": 8,
+   "active": true,
+   "archived": false,
+   "order": 33
+  },
+  {
+   "id": "garlic-naan",
+   "cat": "bread",
+   "name": "Garlic Naan",
+   "desc": "Roasted garlic and coriander, blistered in the tandoor.",
+   "image": "./img/ib-bread-garlic-naan.webp",
+   "portions": [
+    [
+     "1 pc",
+     69
+    ]
+   ],
+   "veg": true,
+   "spice": 0,
+   "tags": [],
+   "rating": null,
+   "time": 8,
+   "active": true,
+   "archived": false,
+   "order": 34
+  },
+  {
+   "id": "plain-naan",
+   "cat": "bread",
+   "name": "Plain Naan",
+   "desc": "Soft, puffed tandoor naan, perfect for mopping up gravy.",
+   "image": "./img/ib-bread-plain-naan.webp",
+   "portions": [
+    [
+     "1 pc",
+     39
+    ]
+   ],
+   "veg": true,
+   "spice": 0,
+   "tags": [],
+   "rating": null,
+   "time": 8,
+   "active": true,
+   "archived": false,
+   "order": 35
+  },
+  {
+   "id": "laccha-paratha",
+   "cat": "bread",
+   "name": "Laccha Paratha",
+   "desc": "Flaky, layered whole-wheat paratha from the tandoor.",
+   "image": "./img/ib-bread-laccha-paratha.webp",
+   "portions": [
+    [
+     "1 pc",
+     59
+    ]
+   ],
+   "veg": true,
+   "spice": 0,
+   "tags": [],
+   "rating": null,
+   "time": 8,
+   "active": true,
+   "archived": false,
+   "order": 36
+  },
+  {
+   "id": "chicken-roll",
+   "cat": "chinese",
+   "name": "Chicken Tikka Roll",
+   "desc": "Flaky paratha, chicken tikka, onion and mint mayo.",
+   "image": "./img/ib-chinese-chicken-tikka-roll.svg",
+   "portions": [
+    [
+     "1 roll",
+     129
+    ]
+   ],
+   "veg": false,
+   "spice": 2,
+   "tags": [],
+   "rating": null,
+   "time": 10,
+   "illustrated": true,
+   "active": true,
+   "archived": false,
+   "order": 37
+  },
+  {
+   "id": "chilli-chicken",
+   "cat": "chinese",
+   "name": "Chilli Chicken (Dry)",
+   "desc": "Indo-Chinese classic with capsicum and spring onion.",
+   "image": "./img/ib-chinese-chilli-chicken.svg",
+   "portions": [
+    [
+     "Half",
+     179
+    ],
+    [
+     "Full",
+     289
+    ]
+   ],
+   "veg": false,
+   "spice": 3,
+   "tags": [],
+   "rating": null,
+   "time": 15,
+   "illustrated": true,
+   "active": true,
+   "archived": false,
+   "order": 38
+  },
+  {
+   "id": "veg-noodles",
+   "cat": "chinese",
+   "name": "Veg Hakka Noodles",
+   "desc": "Wok-tossed noodles with crunchy vegetables.",
+   "image": "./img/ib-chinese-veg-hakka-noodles.svg",
+   "portions": [
+    [
+     "Single",
+     159
+    ]
+   ],
+   "veg": true,
+   "spice": 1,
+   "tags": [],
+   "rating": null,
+   "time": 12,
+   "illustrated": true,
+   "active": true,
+   "archived": false,
+   "order": 39
+  },
+  {
+   "id": "fruit-icecream",
+   "cat": "sweet",
+   "name": "Fruit Salad with Ice Cream",
+   "desc": "Chilled fruit cocktail under vanilla ice cream and a cherry.",
+   "image": "./img/ib-dessert-fruit-salad-ice-cream.webp",
+   "portions": [
+    [
+     "Single",
+     129
+    ]
+   ],
+   "veg": true,
+   "spice": 0,
+   "tags": [],
+   "rating": null,
+   "time": 5,
+   "active": true,
+   "archived": false,
+   "order": 40
+  },
+  {
+   "id": "virgin-mojito",
+   "cat": "sweet",
+   "name": "Virgin Mojito",
+   "desc": "Lemon, fresh mint and soda over crushed ice.",
+   "image": "./img/ib-beverage-virgin-mojito.webp",
+   "portions": [
+    [
+     "Glass",
+     119
+    ]
+   ],
+   "veg": true,
+   "spice": 0,
+   "tags": [],
+   "rating": null,
+   "time": 5,
+   "active": true,
+   "archived": false,
+   "order": 41
+  }
+ ],
+ "categories": [
+  {
+   "id": "biryani",
+   "label": "Biryani & Mandi",
+   "active": true,
+   "order": 0
+  },
+  {
+   "id": "tandoor",
+   "label": "Tandoor & Kebabs",
+   "active": true,
+   "order": 1
+  },
+  {
+   "id": "curry",
+   "label": "Mughlai Curries",
+   "active": true,
+   "order": 2
+  },
+  {
+   "id": "veg",
+   "label": "Vegetarian",
+   "active": true,
+   "order": 3
+  },
+  {
+   "id": "bread",
+   "label": "Breads",
+   "active": true,
+   "order": 4
+  },
+  {
+   "id": "chinese",
+   "label": "Chinese & Rolls",
+   "active": true,
+   "order": 5
+  },
+  {
+   "id": "sweet",
+   "label": "Desserts & Drinks",
+   "active": true,
+   "order": 6
+  }
+ ],
+ "coupons": [
+  {
+   "code": "IMPERIAL10",
+   "label": "10% off on orders above ₹399",
+   "type": "pct",
+   "value": 10,
+   "min": 399,
+   "active": true,
+   "from": "",
+   "to": "",
+   "limit": 0,
+   "firstOrder": false
+  },
+  {
+   "code": "FEAST150",
+   "label": "₹150 off on orders above ₹1,199",
+   "type": "flat",
+   "value": 150,
+   "min": 1199,
+   "active": true,
+   "from": "",
+   "to": "",
+   "limit": 0,
+   "firstOrder": false
+  },
+  {
+   "code": "FIRSTDUM",
+   "label": "Free Chicken Dum Biryani (Half) above ₹699",
+   "type": "flat",
+   "value": 149,
+   "min": 699,
+   "active": true,
+   "from": "",
+   "to": "",
+   "limit": 0,
+   "firstOrder": true
+  }
+ ],
+ "offers": [
+  {
+   "code": "IMPERIAL10",
+   "title": "10% off",
+   "sub": "on orders above ₹399",
+   "active": true
+  },
+  {
+   "code": "FEAST150",
+   "title": "₹150 off",
+   "sub": "on family feasts above ₹1,199",
+   "active": true
+  },
+  {
+   "code": "FIRSTDUM",
+   "title": "Free half biryani",
+   "sub": "on your first order above ₹699",
+   "active": true
+  }
+ ],
+ "announcements": [
+  {
+   "text": "Free delivery on orders above ₹499",
+   "active": true
+  },
+  {
+   "text": "New here? Use FIRSTDUM for a free half biryani above ₹699",
+   "active": true
+  },
+  {
+   "text": "Banquet dates for the wedding season are now open",
+   "active": true
+  },
+  {
+   "text": "Rooftop Cafe now serving evenings",
+   "active": true
+  }
+ ],
+ "addons": [
+  {
+   "id": "raita",
+   "name": "Extra Raita",
+   "price": 30,
+   "veg": true,
+   "active": true
+  },
+  {
+   "id": "salan",
+   "name": "Mirchi Salan",
+   "price": 40,
+   "veg": true,
+   "active": true
+  },
+  {
+   "id": "egg",
+   "name": "Extra Boiled Egg",
+   "price": 20,
+   "veg": false,
+   "active": true
+  },
+  {
+   "id": "leg",
+   "name": "Extra Leg Piece",
+   "price": 90,
+   "veg": false,
+   "active": true
+  }
+ ],
+ "settings": {
+  "minOrder": 199,
+  "deliveryFee": 40,
+  "freeDeliveryAbove": 499,
+  "packaging": 20,
+  "gstPct": 5,
+  "open": "11:00",
+  "close": "23:30",
+  "pins": [
+   "8551"
+  ],
+  "phone": "+91 00000 00000",
+  "whatsapp": "+91 00000 00000",
+  "address": "Main Road, Kishanganj, Bihar (address to be confirmed)",
+  "earnPct": 5,
+  "redeemCapPct": 20,
+  "welcome": 50,
+  "seo": {
+   "title": "Imperial Biryani | Authentic Mughlai Cuisine, Order Online",
+   "desc": "Order royal dum biryani, charcoal mandi, tandoori kebabs and Mughlai curries from Imperial Biryani. Live tracking, UPI payments, banquet and rooftop cafe."
+  }
+ }
+}

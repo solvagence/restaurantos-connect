@@ -1,0 +1,36 @@
+{
+  "name": "@ros/db",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RestaurantOS database: Drizzle schema, migrations, seed and clients.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./crypto": "./src/crypto.ts",
+    "./postgres": "./src/postgres.ts",
+    "./pglite": "./src/pglite.ts"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "migrate": "tsx scripts/migrate.ts",
+    "seed": "tsx scripts/seed.ts",
+    "local": "tsx scripts/local.ts",
+    "typecheck": "tsc -p .",
+    "lint": "node -e \"process.exit(0)\"",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.0",
+    "postgres": "^3.4.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
+    "@types/node": "^22.10.0",
+    "drizzle-kit": "^0.31.0",
+    "tsx": "^4.20.0",
+    "typescript": "5.9.3",
+    "vitest": "^3.2.4",
+    "@ros/contracts": "workspace:*"
+  }
+}
