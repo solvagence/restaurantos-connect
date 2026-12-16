@@ -1,0 +1,46 @@
+import asyncio, re
+from playwright.async_api import async_playwright
+import os
+B=os.environ.get('BASE_URL','http://127.0.0.1:8787')
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':1366,'height':900})
+        errs=[]; s=await ctx.new_page()
+        s.on('pageerror',lambda e:errs.append(str(e))); s.on('console',lambda m: m.type=='error' and errs.append(m.text[:160]))
+        await s.goto(B+'/'); await s.evaluate("localStorage.setItem('ib2_consent','true')"); await s.reload(); await s.wait_for_timeout(2000)
+        # sign in
+        await s.locator('header button:has-text("Sign in"), header button[aria-label*="Sign in"], header button[aria-label*="account" i]').first.click(); await s.wait_for_timeout(500)
+        a=s.locator('.auth')
+        await a.locator('input').first.fill('9812345678'); await a.locator('button:has-text("Send OTP")').click(); await s.wait_for_timeout(1000)
+        note=await a.locator('.demo-note').inner_text()
+        code=re.search(r'\d{6}', note).group(0)
+        print('otp note:', note.strip()[:60])
+        await a.locator('input.otp').fill(code); await a.locator('button:has-text("Verify")').click(); await s.wait_for_timeout(1000)
+        await a.locator('input').first.fill('Sana Ansari'); await a.locator('button.btn.emerald').last.click(); await s.wait_for_timeout(1500)
+        # order delivery with UPI and points
+        single=s.locator('.m-card button[aria-label^="Add "]:not([aria-label*="choose portion"])')
+        for i in range(3): await single.nth(i).click(); await s.wait_for_timeout(300)
+        await s.locator('.cart-btn').first.click(); await s.wait_for_timeout(500)
+        await s.locator('.sticky-cta').click(); await s.wait_for_timeout(500)
+        co=s.locator('.checkout')
+        await co.locator('button:has-text("Delivery")').first.click()
+        await co.locator('label:has-text("address") input, label:has-text("Address") input, textarea').first.fill('House 12, Line Bazar Road, Kishanganj')
+        await co.locator('input[maxlength="6"]').first.fill('855107')
+        await co.locator('button:has-text("Continue")').first.click(); await s.wait_for_timeout(600)
+        pts=co.locator('label:has-text("Crown Points") input[type=checkbox], .redeem input[type=checkbox]')
+        if await pts.count(): await pts.first.check()
+        await s.screenshot(path='/tmp/live2_pay.png')
+        await co.locator('button.btn.emerald.lg').last.click(); await s.wait_for_timeout(3000)
+        track=await s.evaluate("document.querySelector('[role=dialog]')?.innerText.slice(0,200)")
+        print('track:', (track or '').replace('\n',' | ')[:150])
+        oid=re.search(r'IB-\d{5}', track or '').group(0)
+        await s.keyboard.press('Escape'); await s.wait_for_timeout(400)
+        # account orders and points
+        r=await s.evaluate("fetch('/api/v1/orders/%s').then(r=>r.status)" % oid)
+        print('anonymous fetch of order without token ->', r)
+        await s.reload(); await s.wait_for_timeout(2500)
+        restored=await s.evaluate("document.body.innerText.includes('Sana')")
+        print('session restored after reload:', restored)
+        print('errors', errs[:5])
+        await b.close()
+asyncio.run(main())

@@ -1,0 +1,38 @@
+{
+  "name": "restaurantos",
+  "private": true,
+  "description": "RestaurantOS: customer ordering, restaurant operations and admin on one API. First tenant: Imperial Biryani.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup:local": "node scripts/setup.mjs",
+    "dev": "turbo run dev --filter=@ros/api --filter=@ros/web",
+    "start": "pnpm --filter @ros/web build:live && pnpm --filter @ros/api start",
+    "demo": "pnpm --filter @ros/web dev:demo",
+    "config:check": "pnpm --filter @ros/api config:check",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "check": "turbo run typecheck lint test && prettier --check \"**/*.{ts,tsx,js,jsx,mjs,json,md,css}\"",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,json,md,css}\"",
+    "db:generate": "pnpm --filter @ros/db generate",
+    "db:migrate": "pnpm --filter @ros/db migrate",
+    "db:seed": "pnpm --filter @ros/db seed",
+    "db:local": "pnpm --filter @ros/db local",
+    "cf:setup": "node scripts/cloudflare-setup.mjs",
+    "release": "pnpm config:check --production && pnpm --filter @ros/web build:live && pnpm --filter @ros/api deploy"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "turbo": "^2.5.0",
+    "typescript": "5.9.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "@cloudflare/workers-types": "4.20260702.1"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+import asyncio
+from playwright.async_api import async_playwright
+import os
+B=os.environ.get('BASE_URL','http://127.0.0.1:8799')
+AXE=open(os.environ.get('AXE_JS','node_modules/axe-core/axe.min.js')).read()
+async def m():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':1366,'height':900}); pg=await ctx.new_page()
+        errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+        reqs=[]; pg.on('request',lambda r: '/api/' in r.url and reqs.append(r.url))
+        await pg.goto(B+'/index.html'); await pg.evaluate("localStorage.setItem('ib2_consent','true')"); await pg.reload(); await pg.wait_for_timeout(2000)
+        print('demo cards', await pg.evaluate("document.querySelectorAll('.m-card').length"))
+        await pg.add_script_tag(content=AXE)
+        print('axe site', await pg.evaluate("axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa']}}).then(r=>r.violations.map(v=>v.id+':'+v.nodes.length))"))
+        single=pg.locator('.m-card button[aria-label^="Add "]:not([aria-label*="choose portion"])')
+        for i in range(3): await single.nth(i).click(); await pg.wait_for_timeout(200)
+        await pg.locator('.cart-btn').first.click(); await pg.wait_for_timeout(400)
+        await pg.locator('.sticky-cta').click(); await pg.wait_for_timeout(400)
+        co=pg.locator('.checkout')
+        await co.locator('button:has-text("Takeaway")').first.click()
+        await co.locator('input[inputmode=numeric]').first.fill('9876543210')
+        await co.locator('label:has-text("Full name") input').fill('Demo Guest')
+        await co.locator('button:has-text("Continue")').first.click(); await pg.wait_for_timeout(400)
+        await co.locator('button.btn.emerald.lg').last.click(); await pg.wait_for_timeout(2800)
+        print('demo order:', (await pg.evaluate("document.querySelector('[role=dialog]')?.innerText.slice(0,40)")).replace('\n',' '))
+        a=await ctx.new_page(); a.on('pageerror',lambda e:errs.append('A '+str(e)))
+        await a.goto(B+'/admin.html'); await a.wait_for_timeout(800)
+        await a.locator('.a-who button',has_text='Floor Manager').click(); await a.fill('#pin','2222'); await a.click('button:has-text("Sign in")'); await a.wait_for_timeout(1500)
+        print('demo admin dashboard:', await a.evaluate("document.querySelector('h1')?.textContent"))
+        print('api calls in demo mode:', len(reqs), 'errors', errs)
+        await b.close()
+asyncio.run(m())
