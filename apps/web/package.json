@@ -1,0 +1,37 @@
+{
+  "name": "@ros/web",
+  "private": true,
+  "version": "1.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --mode live",
+    "build": "vite build && vite build -c vite.admin.config.js && node scripts/harden.mjs",
+    "lint": "oxlint src",
+    "preview": "vite preview",
+    "format": "prettier --write \"src/**/*.{js,jsx,css}\"",
+    "check": "oxlint src && prettier --check \"src/**/*.{js,jsx,css}\"",
+    "typecheck": "node -e \"process.exit(0)\"",
+    "test": "node -e \"process.exit(0)\"",
+    "build:live": "vite build --mode live && vite build -c vite.admin.config.js --mode live && node scripts/harden.mjs",
+    "dev:demo": "vite"
+  },
+  "dependencies": {
+    "lucide-react": "^1.78.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@ros/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@babel/generator": "^8.1.3",
+    "@babel/parser": "^8.1.3",
+    "@babel/traverse": "^8.1.3",
+    "@babel/types": "^8.1.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "javascript-obfuscator": "^5.10.1",
+    "oxlint": "^1.90.0",
+    "prettier": "^3.10.1",
+    "vite": "^8.3.6"
+  }
+}

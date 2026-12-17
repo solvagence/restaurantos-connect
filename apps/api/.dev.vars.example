@@ -1,0 +1,18 @@
+# Local settings for the API. `pnpm setup:local` copies this to .dev.vars with fresh secrets.
+# Every variable is described in docs/CONFIGURATION.md. Production secrets never go in a file
+# in the repository: use `pnpm cf:setup` (Cloudflare) or your host's secret store.
+
+APP_ENV=development
+JWT_SECRET=change-me
+PIN_PEPPER=change-me
+APP_KEY=change-me
+
+# Show OTP and two-step codes on screen (development and staging only)
+AUTH_DEV_CODES=true
+
+# Leave DATABASE_URL unset to use the embedded demo database (apps/api/.data).
+# DATABASE_URL=postgres://user:password@host/db?sslmode=require
+
+# Test providers. For a supervised test of real ones, set PAYMENTS=razorpay with test keys.
+PAYMENTS=mock
+SMS=console
