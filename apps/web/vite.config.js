@@ -15,5 +15,13 @@ export default defineConfig({
     sourcemap: false, // never ship source maps
     assetsInlineLimit: 0,
     reportCompressedSize: true,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          minSize: 20000,
+          groups: [{ name: 'vendor', test: /node_modules/ }],
+        },
+      },
+    },
   },
 });

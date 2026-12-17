@@ -516,7 +516,11 @@
                     "maxLength": 200
                   }
                 },
-                "required": ["providerOrderId", "providerPaymentId", "signature"]
+                "required": [
+                  "providerOrderId",
+                  "providerPaymentId",
+                  "signature"
+                ]
               }
             }
           }
@@ -2474,7 +2478,15 @@
                         ]
                       }
                     },
-                    "required": ["menu", "categories", "coupons", "offers", "announcements", "addons", "settings"]
+                    "required": [
+                      "menu",
+                      "categories",
+                      "coupons",
+                      "offers",
+                      "announcements",
+                      "addons",
+                      "settings"
+                    ]
                   },
                   "baseEtag": {
                     "type": "string"
@@ -3665,7 +3677,15 @@
                 "properties": {
                   "seg": {
                     "type": "string",
-                    "enum": ["all", "vip", "loyal", "regular", "new", "risk", "lead"]
+                    "enum": [
+                      "all",
+                      "vip",
+                      "loyal",
+                      "regular",
+                      "new",
+                      "risk",
+                      "lead"
+                    ]
                   },
                   "channel": {
                     "type": "string",

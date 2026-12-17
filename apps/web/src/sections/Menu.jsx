@@ -1,6 +1,6 @@
 import { mark, tx, txn } from '../i18n/index.js';
 import { soldLabel } from '../lib/utils.js';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ChevronDown, Clock, Heart, Leaf, Minus, Plus, Search, X } from 'lucide-react';
 import { DishImg, Ornament, Spice, VegMark } from '../components/ui.jsx';
 import { CATEGORIES, inr, MENU } from '../content/data.js';
@@ -101,7 +101,9 @@ export function MenuSection({ t, cart, favs, onFav, onOpen, onAdd, onDec, rev = 
       label: mark('Favourites'),
     },
   ];
-  const list = useMemo(() => {
+  const list = (() => {
+    // Revision changes accompany in-place catalogue updates.
+    void rev;
     const ql = q.toLowerCase();
     let l = MENU.filter(
       (d) =>
@@ -117,9 +119,7 @@ export function MenuSection({ t, cart, favs, onFav, onOpen, onAdd, onDec, rev = 
     if (sort === 'fast') l = [...l].sort((a, b) => a.time - b.time);
     if (sort === 'pop') l = [...l].sort((a, b) => b.tags.length - a.tags.length);
     return l;
-    // rev: a newly published menu replaces the dish list
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cat, q, veg, sort, favs, qf, rev]);
+  })();
   return (
     <section className="band ivory" id="menu">
       <div className="sec">

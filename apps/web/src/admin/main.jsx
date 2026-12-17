@@ -22,7 +22,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import './admin.css';
-import * as live from './live.js';
+import * as liveApi from './live.js';
 import { store } from '../lib/utils.js';
 import {
   ACCESS,
@@ -122,15 +122,15 @@ const initials = (n = '') =>
 /** Everything the console shows, read from storage in one pass. */
 function load() {
   const draft = draftCatalog();
-  const live = liveCatalog();
+  const liveCatalogValue = liveCatalog();
   return {
     draft,
-    live,
+    live: liveCatalogValue,
     orders: getOrders(),
     ops: getOps(),
     stock: getStock(),
     users: getUsers(),
-    dirty: JSON.stringify(draft) !== JSON.stringify(live),
+    dirty: JSON.stringify(draft) !== JSON.stringify(liveCatalogValue),
   };
 }
 
@@ -138,7 +138,7 @@ function load() {
 const makeCode = () => String(Math.floor(100000 + Math.random() * 900000));
 function Login({ onIn }) {
   const [dir, setDir] = useState([]);
-  const staff = live.LIVE ? dir : getStaff().filter((s) => s.active);
+  const staff = liveApi.LIVE ? dir : getStaff().filter((s) => s.active);
   const [pick, setWho] = useState(null);
   const who = pick ?? staff[0]?.id;
   const [pin, setPin] = useState('');
@@ -149,8 +149,8 @@ function Login({ onIn }) {
   const fails = useRef(0);
   const me = staff.find((s) => s.id === who);
   useEffect(() => {
-    if (live.LIVE)
-      live
+    if (liveApi.LIVE)
+      liveApi
         .directory()
         .then(setDir)
         .catch((e) => setErr(e.message));
@@ -159,11 +159,11 @@ function Login({ onIn }) {
     setBusy(true);
     try {
       if (!otp) {
-        const r = await live.login(who, pin);
+        const r = await liveApi.login(who, pin);
         if (r.status === '2fa') return setOtp({ challenge: r.challenge, dev: r.devCode || null });
         return onIn(r.staff);
       }
-      const r = await live.twoStep(otp.challenge, code);
+      const r = await liveApi.twoStep(otp.challenge, code);
       onIn(r.staff);
     } catch (e2) {
       setErr(e2.message);
@@ -174,7 +174,7 @@ function Login({ onIn }) {
   const submit = (e) => {
     e.preventDefault();
     setErr('');
-    if (live.LIVE) return submitLive();
+    if (liveApi.LIVE) return submitLive();
     if (fails.current >= 5) return setErr('Too many attempts. Wait a minute and try again.');
     if (!me || pin !== me.pin) {
       fails.current += 1;
@@ -244,7 +244,7 @@ function Login({ onIn }) {
                         <b>{s.name}</b>
                         <small>{ROLES[s.role].label}</small>
                       </span>
-                      {!live.LIVE && <code title="Demo PIN">PIN {s.pin}</code>}
+                      {!liveApi.LIVE && <code title="Demo PIN">PIN {s.pin}</code>}
                     </button>
                   ))}
                 </div>
@@ -274,7 +274,7 @@ function Login({ onIn }) {
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
                 />
                 <small>
-                  {live.LIVE ? (
+                  {liveApi.LIVE ? (
                     otp.dev ? (
                       <>
                         Test environment: the current code is <b>{otp.dev}</b>
@@ -313,7 +313,7 @@ function Login({ onIn }) {
             )}
           </form>
           <p className="muted" style={{ fontSize: 12, marginTop: 18 }}>
-            {live.LIVE
+            {liveApi.LIVE
               ? 'Each person signs in with their own PIN. Five wrong attempts lock the profile for five minutes.'
               : 'Demo PINs are shown for the preview. Production uses individual staff accounts with server-side authentication, SMS or authenticator two-step verification and session expiry.'}
           </p>
@@ -326,7 +326,7 @@ function Login({ onIn }) {
 /* ------------------------------------------------------------------ app shell */
 function Admin() {
   const [session, setSession] = useState(() => {
-    if (live.LIVE) return null;
+    if (liveApi.LIVE) return null;
     const s = read('admin_session', null);
     // sessions expire after 12 hours
     if (!s || Date.now() - s.at > 12 * 3600000) return null;
@@ -334,15 +334,15 @@ function Admin() {
   });
   const [data, setData] = useState(load);
   const refresh = useCallback(() => setData(load()), []);
-  const [ready, setReady] = useState(!live.LIVE);
+  const [ready, setReady] = useState(!liveApi.LIVE);
   // live: resume from the refresh cookie, load the working copy, then follow changes
   useEffect(() => {
-    if (!live.LIVE) return;
-    live
+    if (!liveApi.LIVE) return;
+    liveApi
       .resume()
       .then(async (s) => {
         if (s) {
-          await live.sync();
+          await liveApi.sync();
           setSession(s);
           refresh();
         }
@@ -350,14 +350,14 @@ function Admin() {
       .catch(() => null)
       .finally(() => setReady(true));
   }, [refresh]);
-  useEffect(() => (live.LIVE && session ? live.follow(refresh) : undefined), [session, refresh]);
+  useEffect(() => (liveApi.LIVE && session ? liveApi.follow(refresh) : undefined), [session, refresh]);
   const [page, setPage] = useState(() => (location.hash.slice(1) in COMPONENT ? location.hash.slice(1) : 'dashboard'));
   const [navOpen, setNavOpen] = useState(false);
   const [skin, setSkin] = useState(() => applySkin(store.get('admin_skin', store.get('theme', 'redfort'))));
   const [toasts, setToasts] = useState([]);
   const [q, setQ] = useState('');
   const [printDoc, setPrintDoc] = useState(null);
-  const [sampleOn, setSampleOn] = useState(() => store.get('admin_sample', !live.LIVE));
+  const [sampleOn, setSampleOn] = useState(() => store.get('admin_sample', !liveApi.LIVE));
   const seen = useRef(null);
 
   // other tabs (the customer site, other staff) write to the same storage
@@ -384,7 +384,7 @@ function Admin() {
     setToasts((t) => [...t, { id, text }]);
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200);
   }, []);
-  useEffect(() => void live.attachUi({ toast, refresh }), [toast, refresh]);
+  useEffect(() => void liveApi.attachUi({ toast, refresh }), [toast, refresh]);
 
   const hist = useMemo(
     () => (sampleOn ? [...data.orders.filter((o) => !o.sample), ...sampleOrders(data.live)] : data.orders),
@@ -421,8 +421,8 @@ function Admin() {
     return (
       <Login
         onIn={async (s) => {
-          if (live.LIVE) {
-            await live.sync();
+          if (liveApi.LIVE) {
+            await liveApi.sync();
             refresh();
           } else write('admin_session', { id: s.id, at: Date.now() });
           audit(s, 'Signed in');
@@ -449,11 +449,13 @@ function Admin() {
     saveDraft(next);
     if (action) audit(session, action, target, detail);
     refresh();
-    if (live.LIVE)
-      live.saveDraft(next, action ? { action, target: target || '', detail: detail || '' } : undefined).catch((e) => {
-        toast(e.code === 'draft_changed' ? 'Someone else changed the draft. Their version is loaded.' : e.message);
-        refresh();
-      });
+    if (liveApi.LIVE)
+      liveApi
+        .saveDraft(next, action ? { action, target: target || '', detail: detail || '' } : undefined)
+        .catch((e) => {
+          toast(e.code === 'draft_changed' ? 'Someone else changed the draft. Their version is loaded.' : e.message);
+          refresh();
+        });
   };
   /** Runs a live API action, then reloads the console; shows the API's message on failure. */
   const run = async (fn, ok) => {
@@ -493,7 +495,7 @@ function Admin() {
     setQ,
     print: setPrintDoc,
     run,
-    isLive: live.LIVE,
+    isLive: liveApi.LIVE,
     today,
   };
   const Page = COMPONENT[allowed(page) ? page : 'dashboard'];
@@ -547,7 +549,7 @@ function Admin() {
                 className="a-btn ghost sm"
                 onClick={() => {
                   audit(session, 'Signed out');
-                  if (live.LIVE) live.logout();
+                  if (liveApi.LIVE) liveApi.logout();
                   else write('admin_session', null);
                   setSession(null);
                 }}

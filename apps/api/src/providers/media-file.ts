@@ -1,9 +1,14 @@
 // Node runtime only (uses the file system): keeps uploaded photos on disk so they survive restarts.
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve, sep } from 'node:path';
-import type { MediaStore } from './media.js';
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { dirname, join, resolve, sep } from "node:path";
+import type { MediaStore } from "./media.js";
 
-const TYPE: Record<string, string> = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', avif: 'image/avif' };
+const TYPE: Record<string, string> = {
+  webp: "image/webp",
+  jpg: "image/jpeg",
+  png: "image/png",
+  avif: "image/avif",
+};
 
 export class FileMedia implements MediaStore {
   private root: string;
@@ -12,7 +17,7 @@ export class FileMedia implements MediaStore {
   }
   private path(key: string) {
     const p = resolve(join(this.root, key));
-    if (!p.startsWith(this.root + sep)) throw new Error('Invalid media key');
+    if (!p.startsWith(this.root + sep)) throw new Error("Invalid media key");
     return p;
   }
   async put(key: string, body: ArrayBuffer) {
@@ -24,10 +29,10 @@ export class FileMedia implements MediaStore {
     const p = this.path(key);
     try {
       const [s, buf] = await Promise.all([stat(p), readFile(p)]);
-      const ext = key.split('.').pop() ?? '';
+      const ext = key.split(".").pop() ?? "";
       return {
         body: new Blob([buf]).stream(),
-        contentType: TYPE[ext] ?? 'application/octet-stream',
+        contentType: TYPE[ext] ?? "application/octet-stream",
         etag: `"${s.size.toString(36)}-${s.mtimeMs.toString(36)}"`,
       };
     } catch {

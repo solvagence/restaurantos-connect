@@ -10,6 +10,14 @@ export default defineConfig({
     emptyOutDir: false,
     sourcemap: false,
     assetsInlineLimit: 0,
-    rollupOptions: { input: 'admin.html' },
+    rollupOptions: {
+      input: 'admin.html',
+      output: {
+        codeSplitting: {
+          minSize: 20000,
+          groups: [{ name: 'vendor', test: /node_modules/ }],
+        },
+      },
+    },
   },
 });

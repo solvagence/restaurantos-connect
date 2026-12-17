@@ -1,4 +1,4 @@
-import { DurableObject } from 'cloudflare:workers';
+import { DurableObject } from "cloudflare:workers";
 
 /**
  * One instance per restaurant. Clients connect with the topics they are allowed (checked by the
@@ -7,8 +7,11 @@ import { DurableObject } from 'cloudflare:workers';
 export class RealtimeHub extends DurableObject {
   override async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url);
-    if (url.pathname === '/publish' && req.method === 'POST') {
-      const { topics, event } = (await req.json()) as { topics: string[]; event: unknown };
+    if (url.pathname === "/publish" && req.method === "POST") {
+      const { topics, event } = (await req.json()) as {
+        topics: string[];
+        event: unknown;
+      };
       const msg = JSON.stringify(event);
       const seen = new Set<WebSocket>();
       for (const t of topics)
@@ -23,20 +26,23 @@ export class RealtimeHub extends DurableObject {
         }
       return new Response(null, { status: 204 });
     }
-    if (req.headers.get('upgrade')?.toLowerCase() !== 'websocket')
-      return new Response('Expected WebSocket', { status: 426 });
-    const topics = (url.searchParams.get('topics') ?? '').split(',').filter(Boolean).slice(0, 5);
+    if (req.headers.get("upgrade")?.toLowerCase() !== "websocket")
+      return new Response("Expected WebSocket", { status: 426 });
+    const topics = (url.searchParams.get("topics") ?? "")
+      .split(",")
+      .filter(Boolean)
+      .slice(0, 5);
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1], topics);
-    pair[1].send(JSON.stringify({ type: 'hello', topics }));
+    pair[1].send(JSON.stringify({ type: "hello", topics }));
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
   override async webSocketMessage(ws: WebSocket, msg: string | ArrayBuffer) {
-    if (msg === 'ping') ws.send('pong');
+    if (msg === "ping") ws.send("pong");
   }
   override async webSocketClose(ws: WebSocket, code: number) {
     try {
-      ws.close(code, 'bye');
+      ws.close(code, "bye");
     } catch {
       /* already closed */
     }
