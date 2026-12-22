@@ -134,7 +134,10 @@ export function loadConfig(src: Record<string, unknown>): Config {
   const pinPepper = secret("PIN_PEPPER");
   const appKey = secret("APP_KEY");
 
-  const devCodes = get("AUTH_DEV_CODES") === "true";
+  const rawDevCodes = get("AUTH_DEV_CODES");
+  const devCodes =
+    rawDevCodes === "true" ||
+    (rawDevCodes === undefined && env === "development");
   if (prod && devCodes)
     problems.push("AUTH_DEV_CODES must be off in production");
 

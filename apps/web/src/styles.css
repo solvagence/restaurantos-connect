@@ -2,6 +2,8 @@
 @import './tokens.css';
 html[lang='hi'] {
   --sans: 'Noto Sans Devanagari', 'Manrope', sans-serif;
+  min-width: 0;
+  min-width: 0;
 }
 html[lang='bn'] {
   --sans: 'Noto Sans Bengali', 'Manrope', sans-serif;
@@ -631,6 +633,9 @@ html:is([lang='hi'], [lang='bn'], [lang='ur']) .eyebrow {
   font-size: 44px;
   line-height: 1;
   color: var(--tl);
+}
+.hero-copy {
+  min-width: 0;
 }
 .hero-facts dt {
   white-space: nowrap;
@@ -3150,6 +3155,8 @@ html:is([lang='hi'], [lang='bn'], [lang='ur']) .eyebrow {
   }
   .hero-in {
     padding: 100px 16px 20px;
+    width: 100%;
+    min-width: 0;
   }
   .with-ann .hero-in {
     padding-top: 130px;
@@ -3157,6 +3164,9 @@ html:is([lang='hi'], [lang='bn'], [lang='ur']) .eyebrow {
   .hero-facts div + div {
     padding-inline-start: 14px;
     margin-inline-start: 14px;
+  }
+  .hero-facts dt {
+    white-space: normal;
   }
   .hero-facts dd {
     font-size: 34px;
@@ -3353,11 +3363,34 @@ html:is([lang='hi'], [lang='bn'], [lang='ur']) .eyebrow {
   }
 }
 @media (max-width: 380px) {
+  .hero-in {
+    padding-inline: 12px;
+  }
   .hero h1 {
-    font-size: 44px;
+    font-size: 40px;
+  }
+  .hero-facts {
+    gap: 0;
+  }
+  .hero-facts div {
+    min-width: 0;
+  }
+  .hero-facts div + div {
+    padding-inline-start: 8px;
+    margin-inline-start: 8px;
+  }
+  .hero-facts dd {
+    font-size: 30px;
+  }
+  .hero-facts dt {
+    font-size: 8px;
+    letter-spacing: 0.1em;
   }
   .btn.lg {
-    padding: 14px 18px;
+    padding: 13px 14px;
+  }
+  .cta-row {
+    gap: 8px;
   }
   .qa > button {
     font-size: 20px;

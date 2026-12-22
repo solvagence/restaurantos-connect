@@ -82,6 +82,10 @@ const remember = (o) => {
     /* storage unavailable */
   }
 };
+export const rememberTrackToken = (id, token) => {
+  if (!id || !token) return;
+  remember({ id, trackToken: token });
+};
 export const trackToken = (id) => tracked().find((x) => x.id === id)?.t;
 
 /** Orders for this visitor: the signed-in guest's history plus guest orders placed on this device. */

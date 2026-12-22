@@ -219,7 +219,11 @@ function Login({ onIn }) {
             ))}
           </ul>
         </div>
-        <small style={{ color: 'var(--tl2)' }}>Preview build. Data stays in this browser.</small>
+        <small style={{ color: 'var(--tl2)' }}>
+          {liveApi.LIVE
+            ? 'Live API build. Sign in with a staff account.'
+            : 'Preview build. Data stays in this browser.'}
+        </small>
       </div>
       <div className="a-login-form">
         <div>

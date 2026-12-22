@@ -247,6 +247,7 @@ export const orders = pgTable(
         "failed",
         "refunded",
         "partially_refunded",
+        "refund_pending",
       ],
     }).notNull(),
     paymentRef: text("payment_ref"),

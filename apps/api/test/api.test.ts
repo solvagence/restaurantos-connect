@@ -231,6 +231,28 @@ describe("orders", () => {
     expect(b.status).toBe(200);
     expect(b.json.order.id).toBe(a.json.order.id);
   });
+  it("idempotent replay resumes a pending card intent", async () => {
+    s = await setup();
+    const first = await s.req(
+      "POST",
+      "/api/v1/orders",
+      { ...DELIVERY, payment: "upi", lines: [line()] },
+      { "idempotency-key": "card-k1" },
+    );
+    expect(first.status).toBe(201);
+    expect(first.json.payment.providerOrderId).toBeTruthy();
+    const replay = await s.req(
+      "POST",
+      "/api/v1/orders",
+      { ...DELIVERY, payment: "upi", lines: [line()] },
+      { "idempotency-key": "card-k1" },
+    );
+    expect(replay.status).toBe(200);
+    expect(replay.json.order.id).toBe(first.json.order.id);
+    expect(replay.json.payment.providerOrderId).toBe(
+      first.json.payment.providerOrderId,
+    );
+  });
   it("stock, sold-out switches and the kitchen flow", async () => {
     s = await setup();
     const chef = await s.staffLogin("s3", "3333");

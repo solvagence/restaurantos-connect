@@ -7,6 +7,12 @@ export interface ProviderOrder {
 export interface PaymentProvider {
   readonly name: "razorpay" | "mock";
   createOrder(amountRupees: number, receipt: string): Promise<ProviderOrder>;
+  getPayment(providerPaymentId: string): Promise<{
+    orderId: string;
+    amount: number;
+    currency: string;
+    status: string;
+  } | null>;
   /** Verifies the signature the checkout returns after a successful payment. */
   verifyPayment(
     providerOrderId: string,
@@ -24,6 +30,10 @@ export interface PaymentProvider {
 /** Development provider: payments succeed when the client sends signature "mock_ok". */
 export class MockPayments implements PaymentProvider {
   readonly name = "mock" as const;
+  async getPayment(paymentId: string) {
+    if (!paymentId.startsWith("pay_mock_")) return null;
+    return { orderId: "", amount: 0, currency: "INR", status: "captured" };
+  }
   async createOrder(_amount: number, receipt: string) {
     return { providerOrderId: `mock_${receipt}`, keyId: null };
   }
@@ -58,6 +68,33 @@ export class RazorpayPayments implements PaymentProvider {
     });
     if (!r.ok) throw new Error(`Razorpay ${path} failed with ${r.status}`);
     return (await r.json()) as T;
+  }
+  private async get<T>(path: string): Promise<T> {
+    const r = await fetch(`${this.base}${path}`, {
+      headers: {
+        authorization: "Basic " + btoa(`${this.keyId}:${this.keySecret}`),
+      },
+    });
+    if (!r.ok) throw new Error(`Razorpay ${path} failed with ${r.status}`);
+    return (await r.json()) as T;
+  }
+  async getPayment(providerPaymentId: string) {
+    try {
+      const p = await this.get<{
+        order_id: string;
+        amount: number;
+        currency: string;
+        status: string;
+      }>(`/payments/${providerPaymentId}`);
+      return {
+        orderId: p.order_id,
+        amount: p.amount,
+        currency: p.currency,
+        status: p.status,
+      };
+    } catch {
+      return null;
+    }
   }
   async createOrder(amount: number, receipt: string) {
     const o = await this.call<{ id: string }>("/orders", {

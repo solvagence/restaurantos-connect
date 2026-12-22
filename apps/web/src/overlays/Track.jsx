@@ -96,7 +96,11 @@ export function Track({
   const [rx, ry] = riderAt(riderT);
   const ModeIcon = MODE_ICON[o?.mode] || Bike;
   const share = async () => {
-    const link = `${location.origin}${location.pathname}#track-${o.id.toLowerCase()}`;
+    if (!o.trackToken) {
+      toast(tx('This tracking link is only available on the device that placed the order'));
+      return;
+    }
+    const link = `${location.origin}${location.pathname}#track-${o.id.toLowerCase()}?t=${encodeURIComponent(o.trackToken)}`;
     try {
       await navigator.clipboard.writeText(link);
       toast(tx('Tracking link copied'));

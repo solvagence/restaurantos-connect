@@ -26,6 +26,7 @@
     "release": "pnpm config:check --production && pnpm --filter @ros/web build:live && pnpm --filter @ros/api deploy"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "prettier": "^3.6.2",
     "turbo": "^2.5.0",
     "typescript": "5.9.3"

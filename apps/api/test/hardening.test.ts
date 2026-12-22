@@ -40,6 +40,11 @@ describe("configuration", () => {
     expect(c.payments.provider).toBe("mock");
     expect(c.sms.provider).toBe("console");
     expect(c.apiDocs).toBe(true);
+    expect(c.devCodes).toBe(true);
+  });
+
+  it("allows development test codes to be explicitly disabled", () => {
+    expect(loadConfig({ AUTH_DEV_CODES: "false" }).devCodes).toBe(false);
   });
 
   it("accepts a complete production configuration and defaults to the real providers", () => {

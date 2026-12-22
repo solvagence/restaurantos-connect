@@ -2,7 +2,7 @@ import asyncio
 from playwright.async_api import async_playwright
 import os
 B=os.environ.get('BASE_URL','http://127.0.0.1:8799')
-AXE=open(os.environ.get('AXE_JS','node_modules/axe-core/axe.min.js')).read()
+AXE=os.environ.get('AXE_JS','node_modules/axe-core/axe.min.js')
 async def m():
     async with async_playwright() as p:
         b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':1366,'height':900}); pg=await ctx.new_page()
@@ -10,7 +10,8 @@ async def m():
         reqs=[]; pg.on('request',lambda r: '/api/' in r.url and reqs.append(r.url))
         await pg.goto(B+'/index.html'); await pg.evaluate("localStorage.setItem('ib2_consent','true')"); await pg.reload(); await pg.wait_for_timeout(2000)
         print('demo cards', await pg.evaluate("document.querySelectorAll('.m-card').length"))
-        await pg.add_script_tag(content=AXE)
+        await pg.route(B+'/__axe.js', lambda route: route.fulfill(path=AXE, content_type='application/javascript'))
+        await pg.add_script_tag(url=B+'/__axe.js')
         print('axe site', await pg.evaluate("axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa']}}).then(r=>r.violations.map(v=>v.id+':'+v.nodes.length))"))
         single=pg.locator('.m-card button[aria-label^="Add "]:not([aria-label*="choose portion"])')
         for i in range(3): await single.nth(i).click(); await pg.wait_for_timeout(200)

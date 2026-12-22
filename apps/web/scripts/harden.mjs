@@ -1,6 +1,5 @@
 // Post-build hardening for the static bundle.
-// 1. Makes dist/index.html work when opened directly from disk (classic deferred script, no CORS attributes).
-// 2. Obfuscates the JavaScript bundle (string array encoding + identifier mangling) so logic and copy
+// 1. Obfuscates the JavaScript bundle (string array encoding + identifier mangling) so logic and copy
 //    are not human-readable in "view source" or DevTools. This is a deterrent, not encryption:
 //    nothing secret may ever ship to the browser. Secrets, prices of record, OTP and payment logic
 //    live on the server in production.
@@ -35,11 +34,5 @@ for (const f of readdirSync(assets).filter((n) => n.endsWith('.js'))) {
   console.log(`hardened ${f}`);
 }
 
-for (const page of ['index.html', 'admin.html']) {
-  const htmlPath = join(dist, page);
-  const html = readFileSync(htmlPath, 'utf8')
-    .replace(/<script type="module" crossorigin src=/g, '<script defer src=')
-    .replace(/<link rel="stylesheet" crossorigin href=/g, '<link rel="stylesheet" href=');
-  writeFileSync(htmlPath, html);
-  console.log(`${page} patched`);
-}
+// Split bundles contain module imports and must remain module scripts. Vite's
+// type="module" attributes and crossorigin attributes are intentionally retained.

@@ -241,12 +241,27 @@ export async function placeOrder(
       .where(
         and(eq(orders.restaurantId, r.id), eq(orders.idempotencyKey, idemKey)),
       );
-    if (ex)
+    if (ex) {
+      const replayPayment =
+        ex.paymentStatus === "pending" && ex.providerOrderId
+          ? {
+              provider: pay.name,
+              orderId: ex.id,
+              amount: ex.total,
+              currency: "INR" as const,
+              providerOrderId: ex.providerOrderId,
+              keyId:
+                c.var.deps.config.payments.provider === "razorpay"
+                  ? c.var.deps.config.payments.keyId
+                  : null,
+            }
+          : null;
       return {
         order: await orderDto(db, ex, { withToken: true }),
-        payment: null,
+        payment: replayPayment,
         replay: true,
       };
+    }
   }
 
   const { data: catalog } = await liveCatalog(db, r.id, r.liveVersion);
@@ -329,124 +344,160 @@ export async function placeOrder(
   const trackToken = randomToken(18);
   const auto = !ops.manualFlow;
 
-  await db.transaction(async (tx) => {
-    // stock: lock today's rows for these dishes, then re-check what is left
-    const ids = [...new Set(lines.map((l) => l.id))];
-    await tx
-      .select({ id: stock.dishId })
-      .from(stock)
-      .where(
-        and(
-          eq(stock.restaurantId, r.id),
-          eq(stock.day, day),
-          inArray(stock.dishId, ids),
+  try {
+    await db.transaction(async (tx) => {
+      // stock: lock today's rows for these dishes, then re-check what is left
+      const ids = [...new Set(lines.map((l) => l.id))];
+      await tx
+        .select({ id: stock.dishId })
+        .from(stock)
+        .where(
+          and(
+            eq(stock.restaurantId, r.id),
+            eq(stock.day, day),
+            inArray(stock.dishId, ids),
+          ),
+        )
+        .for("update");
+      const [stk, sold] = await Promise.all([
+        stockToday(tx as unknown as Db, r.id, day),
+        soldToday(tx as unknown as Db, r.id, day),
+      ]);
+      const ctx = {
+        stock: stk,
+        sold,
+        manualSoldOut: ops.soldOut,
+        today: day,
+        minute: minuteNow(r, now),
+      };
+      const want = new Map<string, number>();
+      lines.forEach((l) => want.set(l.id, (want.get(l.id) ?? 0) + l.qty));
+      for (const [dish, qty] of want) {
+        const d = catalog.menu.find((x) => x.id === dish)!;
+        const a = dishAvailability(d, ctx);
+        if (a.later)
+          throw conflict(
+            "not_yet_available",
+            `${d.name} is available from ${a.later}`,
+            { id: dish },
+          );
+        if (a.soldOut)
+          throw conflict("sold_out", `${d.name} is sold out for today.`, {
+            id: dish,
+          });
+        if (a.left !== null && qty > a.left)
+          throw conflict(
+            "insufficient_stock",
+            `Only ${a.left} ${d.name} left today`,
+            { id: dish, left: a.left },
+          );
+      }
+      await tx.insert(orders).values({
+        id,
+        restaurantId: r.id,
+        customerId: cust && !cust.deletedAt ? cust.id : null,
+        name: input.name,
+        phone: input.phone,
+        mode: input.mode,
+        addr: input.mode === "delivery" ? input.addr : "",
+        landmark: input.mode === "delivery" ? input.landmark : "",
+        pin: input.mode === "delivery" ? input.pin : "",
+        slot: input.slot,
+        note: input.note,
+        wa: input.wa,
+        coupon: coupon && bill.disc ? coupon.code : null,
+        stage: 0,
+        times: { 0: now },
+        sub: bill.sub,
+        disc: bill.disc,
+        del: bill.del,
+        pack: bill.pack,
+        gst: bill.gst,
+        billTotal: bill.total,
+        tip,
+        redeemed,
+        earned,
+        total,
+        paymentMethod: input.payment,
+        paymentLabel: (input.paymentLabel || PM_LABEL[input.payment]).replace(
+          /\d{6,}/g,
+          "••••",
         ),
-      )
-      .for("update");
-    const [stk, sold] = await Promise.all([
-      stockToday(tx as unknown as Db, r.id, day),
-      soldToday(tx as unknown as Db, r.id, day),
-    ]);
-    const ctx = {
-      stock: stk,
-      sold,
-      manualSoldOut: ops.soldOut,
-      today: day,
-      minute: minuteNow(r, now),
-    };
-    const want = new Map<string, number>();
-    lines.forEach((l) => want.set(l.id, (want.get(l.id) ?? 0) + l.qty));
-    for (const [dish, qty] of want) {
-      const d = catalog.menu.find((x) => x.id === dish)!;
-      const a = dishAvailability(d, ctx);
-      if (a.later)
-        throw conflict(
-          "not_yet_available",
-          `${d.name} is available from ${a.later}`,
-          { id: dish },
-        );
-      if (a.soldOut)
-        throw conflict("sold_out", `${d.name} is sold out for today.`, {
-          id: dish,
-        });
-      if (a.left !== null && qty > a.left)
-        throw conflict(
-          "insufficient_stock",
-          `Only ${a.left} ${d.name} left today`,
-          { id: dish, left: a.left },
-        );
-    }
-    await tx.insert(orders).values({
-      id,
-      restaurantId: r.id,
-      customerId: cust && !cust.deletedAt ? cust.id : null,
-      name: input.name,
-      phone: input.phone,
-      mode: input.mode,
-      addr: input.mode === "delivery" ? input.addr : "",
-      landmark: input.mode === "delivery" ? input.landmark : "",
-      pin: input.mode === "delivery" ? input.pin : "",
-      slot: input.slot,
-      note: input.note,
-      wa: input.wa,
-      coupon: coupon && bill.disc ? coupon.code : null,
-      stage: 0,
-      times: { 0: now },
-      sub: bill.sub,
-      disc: bill.disc,
-      del: bill.del,
-      pack: bill.pack,
-      gst: bill.gst,
-      billTotal: bill.total,
-      tip,
-      redeemed,
-      earned,
-      total,
-      paymentMethod: input.payment,
-      paymentLabel: (input.paymentLabel || PM_LABEL[input.payment]).replace(
-        /\d{6,}/g,
-        "••••",
-      ),
-      paymentStatus: isCod ? "cod" : "pending",
-      trackToken,
-      idempotencyKey: idemKey,
-      day,
-      createdAt: new Date(now),
-    });
-    await tx.insert(orderItems).values(
-      lines.map((l, i) => ({
-        orderId: id,
-        line: i,
-        dishId: l.id,
-        name: l.name,
-        category: catalog.menu.find((d) => d.id === l.id)!.cat,
-        portion: l.portion,
-        portionLabel: l.portionLabel,
-        addons: l.addons,
-        unit: l.unit,
-        qty: l.qty,
-      })),
-    );
-    if (redeemed && signedIn)
-      await movePoints(
-        tx as unknown as Db,
-        signedIn.id,
-        -redeemed,
-        "Redeemed on order",
-        { orderId: id },
-      );
-    if (signedIn && input.saveAddress && input.mode === "delivery") {
-      await tx.insert(addresses).values({
-        id: uid("adr"),
-        customerId: signedIn.id,
-        label: input.saveAddress.label,
-        addr: input.addr,
-        landmark: input.landmark,
-        pin: input.pin,
-        position: -1,
+        paymentStatus: isCod ? "cod" : "pending",
+        trackToken,
+        idempotencyKey: idemKey,
+        day,
+        createdAt: new Date(now),
       });
+      await tx.insert(orderItems).values(
+        lines.map((l, i) => ({
+          orderId: id,
+          line: i,
+          dishId: l.id,
+          name: l.name,
+          category: catalog.menu.find((d) => d.id === l.id)!.cat,
+          portion: l.portion,
+          portionLabel: l.portionLabel,
+          addons: l.addons,
+          unit: l.unit,
+          qty: l.qty,
+        })),
+      );
+      if (redeemed && signedIn)
+        await movePoints(
+          tx as unknown as Db,
+          signedIn.id,
+          -redeemed,
+          "Redeemed on order",
+          { orderId: id },
+        );
+      if (signedIn && input.saveAddress && input.mode === "delivery") {
+        await tx.insert(addresses).values({
+          id: uid("adr"),
+          customerId: signedIn.id,
+          label: input.saveAddress.label,
+          addr: input.addr,
+          landmark: input.landmark,
+          pin: input.pin,
+          position: -1,
+        });
+      }
+    });
+  } catch (e) {
+    if (idemKey) {
+      const [concurrent] = await db
+        .select()
+        .from(orders)
+        .where(
+          and(
+            eq(orders.restaurantId, r.id),
+            eq(orders.idempotencyKey, idemKey),
+          ),
+        );
+      if (concurrent) {
+        const replayPayment =
+          concurrent.paymentStatus === "pending" && concurrent.providerOrderId
+            ? {
+                provider: pay.name,
+                orderId: concurrent.id,
+                amount: concurrent.total,
+                currency: "INR" as const,
+                providerOrderId: concurrent.providerOrderId,
+                keyId:
+                  c.var.deps.config.payments.provider === "razorpay"
+                    ? c.var.deps.config.payments.keyId
+                    : null,
+              }
+            : null;
+        return {
+          order: await orderDto(db, concurrent, { withToken: true }),
+          payment: replayPayment,
+          replay: true,
+        };
+      }
     }
-  });
+    throw e;
+  }
 
   let intent = null;
   if (isCod) {
@@ -544,9 +595,30 @@ export async function cancelOrder(
   let refund = o.refund ?? null;
   let status = o.paymentStatus;
   if (o.paymentStatus === "paid" && o.paymentRef) {
+    const claimed = await db
+      .update(orders)
+      .set({ paymentStatus: "refund_pending", updatedAt: new Date() })
+      .where(
+        and(
+          eq(orders.id, id),
+          eq(orders.paymentStatus, "paid"),
+          isNull(orders.cancelledAt),
+        ),
+      )
+      .returning({ id: orders.id });
+    if (!claimed.length) return o;
     const amount = o.total - (o.refund?.amount ?? 0);
     if (amount > 0) {
-      const rf = await pay.refund(o.paymentRef, amount, reason);
+      let rf;
+      try {
+        rf = await pay.refund(o.paymentRef, amount, reason);
+      } catch (e) {
+        await db
+          .update(orders)
+          .set({ paymentStatus: "paid", updatedAt: new Date() })
+          .where(eq(orders.id, id));
+        throw e;
+      }
       await db.insert(payments).values({
         id: uid("pay"),
         restaurantId: rid,
@@ -558,6 +630,8 @@ export async function cancelOrder(
         status: rf.status,
       });
       refund = { amount: o.total, reason, at: now(), by: by ?? "System" };
+      status = "refunded";
+    } else {
       status = "refunded";
     }
   } else if (o.paymentStatus === "pending") status = "failed";
@@ -678,6 +752,20 @@ export const orderRoutes = new Hono<AppEnv>()
       ))
     )
       throw badRequest("payment_unverified", "Payment could not be verified");
+    if (deps.payments.name === "razorpay") {
+      const payment = await deps.payments.getPayment(body.providerPaymentId);
+      if (
+        !payment ||
+        payment.status !== "captured" ||
+        payment.orderId !== body.providerOrderId ||
+        payment.currency !== "INR" ||
+        payment.amount !== o.total * 100
+      )
+        throw badRequest(
+          "payment_amount_mismatch",
+          "Captured payment does not match this order",
+        );
+    }
     await markPaid(deps, r.id, o, body.providerPaymentId, body);
     const [n] = await deps.db.select().from(orders).where(eq(orders.id, o.id));
     return c.json({ order: await orderDto(deps.db, n!) });
@@ -718,10 +806,13 @@ export const orderRoutes = new Hono<AppEnv>()
       );
     if (o.rating)
       throw conflict("already_rated", "Thanks, you already rated this order");
-    await db
+    const rated = await db
       .update(orders)
       .set({ rating, feedback })
-      .where(eq(orders.id, o.id));
+      .where(and(eq(orders.id, o.id), isNull(orders.rating)))
+      .returning({ id: orders.id });
+    if (!rated.length)
+      throw conflict("already_rated", "Thanks, you already rated this order");
     let bonus = 0;
     if (o.customerId) {
       bonus = 10;
@@ -744,25 +835,61 @@ async function markPaid(
   raw: unknown,
 ) {
   const { db } = deps;
-  const changed = await db
-    .update(orders)
-    .set({ paymentStatus: "paid", paymentRef: ref, updatedAt: new Date() })
-    .where(and(eq(orders.id, o.id), eq(orders.paymentStatus, "pending")))
-    .returning({ id: orders.id });
-  if (!changed.length) return;
-  await db.insert(payments).values({
-    id: uid("pay"),
-    restaurantId: rid,
-    orderId: o.id,
-    kind: "charge",
-    provider: deps.payments.name,
-    providerRef: ref,
-    amount: o.total,
-    status: "captured",
-    raw,
+  let settled = false;
+  await db.transaction(async (tx) => {
+    const changed = await tx
+      .update(orders)
+      .set({ paymentStatus: "paid", paymentRef: ref, updatedAt: new Date() })
+      .where(and(eq(orders.id, o.id), eq(orders.paymentStatus, "pending")))
+      .returning({ id: orders.id });
+    if (!changed.length) return;
+    settled = true;
+    await tx.insert(payments).values({
+      id: uid("pay"),
+      restaurantId: rid,
+      orderId: o.id,
+      kind: "charge",
+      provider: deps.payments.name,
+      providerRef: ref,
+      amount: o.total,
+      status: "captured",
+      raw,
+    });
+    if (o.customerId && o.earned) {
+      const [already] = await tx
+        .select({ id: pointsLedger.id })
+        .from(pointsLedger)
+        .where(
+          and(
+            eq(pointsLedger.orderId, o.id),
+            eq(pointsLedger.reason, "Earned on order"),
+          ),
+        );
+      if (!already)
+        await movePoints(
+          tx as unknown as Db,
+          o.customerId,
+          o.earned,
+          "Earned on order",
+          { orderId: o.id },
+        );
+    }
+    const ops = await getOps(tx as unknown as Db, rid);
+    if (!ops.manualFlow && o.stage === 0)
+      await tx
+        .update(orders)
+        .set({
+          stage: 1,
+          times: { ...o.times, 1: deps.now() },
+          updatedAt: new Date(),
+        })
+        .where(eq(orders.id, o.id));
   });
-  const ops = await getOps(db, rid);
-  await afterPaid(deps, rid, o.id, !ops.manualFlow);
+  if (!settled) return;
+  await deps.realtime.publish(rid, topicsFor(o), {
+    type: "order.created",
+    id: o.id,
+  });
 }
 
 /** Razorpay webhook: payment.captured settles orders whose browser confirmation never arrived. */
@@ -774,7 +901,16 @@ export const webhookRoutes = new Hono<AppEnv>().post("/razorpay", async (c) => {
     throw forbidden("Bad signature");
   const ev = JSON.parse(raw) as {
     event: string;
-    payload?: { payment?: { entity?: { id: string; order_id: string } } };
+    payload?: {
+      payment?: {
+        entity?: {
+          id: string;
+          order_id: string;
+          amount?: number;
+          currency?: string;
+        };
+      };
+    };
   };
   const pmt = ev.payload?.payment?.entity;
   if (ev.event === "payment.captured" && pmt) {
@@ -782,7 +918,14 @@ export const webhookRoutes = new Hono<AppEnv>().post("/razorpay", async (c) => {
       .select()
       .from(orders)
       .where(eq(orders.providerOrderId, pmt.order_id));
-    if (o) await markPaid(deps, o.restaurantId, o, pmt.id, ev);
+    if (o) {
+      if (pmt.currency !== "INR" || pmt.amount !== o.total * 100)
+        throw badRequest(
+          "payment_amount_mismatch",
+          "Captured payment does not match this order",
+        );
+      await markPaid(deps, o.restaurantId, o, pmt.id, ev);
+    }
   }
   return c.json({ ok: true });
 });
@@ -931,40 +1074,77 @@ export const adminOrderRoutes = new Hono<AppEnv>()
       throw conflict("already_refunded", "This order already has a refund");
     if (amount > o.total)
       throw badRequest("too_much", "Refund cannot exceed the order total");
+    if (o.paymentStatus === "paid") {
+      const claimed = await db
+        .update(orders)
+        .set({ paymentStatus: "refund_pending", updatedAt: new Date() })
+        .where(
+          and(
+            eq(orders.id, o.id),
+            eq(orders.paymentStatus, "paid"),
+            isNull(orders.cancelledAt),
+          ),
+        )
+        .returning({ id: orders.id });
+      if (!claimed.length)
+        throw conflict(
+          "refund_in_progress",
+          "Refund is already being processed",
+        );
+    }
     let providerRef: string | null = null;
     if (o.paymentStatus === "paid" && o.paymentRef) {
-      const rf = await pay.refund(o.paymentRef, amount, reason);
-      providerRef = rf.id;
+      try {
+        const rf = await pay.refund(o.paymentRef, amount, reason);
+        providerRef = rf.id;
+      } catch (e) {
+        await db
+          .update(orders)
+          .set({ paymentStatus: "paid", updatedAt: new Date() })
+          .where(eq(orders.id, o.id));
+        throw e;
+      }
     }
-    await db.insert(payments).values({
-      id: uid("pay"),
-      restaurantId: r.id,
-      orderId: o.id,
-      kind: "refund",
-      provider: o.paymentStatus === "paid" ? pay.name : "cash",
-      providerRef,
-      amount,
-      status: "processed",
-    });
     const refund = {
       amount,
       reason,
       at: now(),
       by: c.var.principal!.name ?? "Staff",
     };
-    await db
-      .update(orders)
-      .set({
-        refund,
-        paymentStatus:
-          o.paymentStatus === "paid"
-            ? amount >= o.total
-              ? "refunded"
-              : "partially_refunded"
-            : o.paymentStatus,
-        updatedAt: new Date(),
-      })
-      .where(eq(orders.id, o.id));
+    try {
+      await db.transaction(async (tx) => {
+        await tx.insert(payments).values({
+          id: uid("pay"),
+          restaurantId: r.id,
+          orderId: o.id,
+          kind: "refund",
+          provider: o.paymentStatus === "paid" ? pay.name : "cash",
+          providerRef,
+          amount,
+          status: "processed",
+        });
+        await tx
+          .update(orders)
+          .set({
+            refund,
+            paymentStatus:
+              o.paymentStatus === "paid"
+                ? amount >= o.total
+                  ? "refunded"
+                  : "partially_refunded"
+                : o.paymentStatus,
+            updatedAt: new Date(),
+          })
+          .where(eq(orders.id, o.id));
+      });
+    } catch (e) {
+      if (o.paymentStatus === "paid")
+        await db
+          .update(orders)
+          .set({ paymentStatus: "paid", updatedAt: new Date() })
+          .where(eq(orders.id, o.id));
+      throw e;
+    }
     await audit(c, "Refunded", o.id, `₹${amount} · ${reason}`);
     await realtime.publish(r.id, topicsFor(o), {
       type: "order.updated",

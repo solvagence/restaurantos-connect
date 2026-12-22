@@ -217,16 +217,21 @@ export default function App({ liveGuest = null, apiOffline = false }) {
   }, [user, toast]);
   useEffect(() => {
     const h = () => {
-      const k = location.hash.slice(1);
+      const raw = location.hash.slice(1);
+      const [k, query = ''] = raw.split('?', 2);
+      const token = new URLSearchParams(query).get('t');
       if (k === 'track-order')
         setTrack({
           id: null,
         });
       const tm = k.match(/^track-ib-(\d{4,6})$/);
-      if (tm)
+      if (tm) {
+        const id = 'IB-' + tm[1];
+        if (LIVE && token) live.rememberTrackToken(id, token);
         setTrack({
-          id: 'IB-' + tm[1],
+          id,
         });
+      }
       if (k === 'menu') scrollTo('menu');
       if (LEGAL.some((l) => l.id === k)) setLegal(k);
     };
@@ -730,7 +735,11 @@ export default function App({ liveGuest = null, apiOffline = false }) {
       }),
     };
   };
-  const openAccount = () => (user ? setAcct('orders') : setAuth({}));
+  const openAccount = () => {
+    if (!user) return setAuth({});
+    if (LIVE) reloadMe();
+    setAcct('orders');
+  };
   return (
     <>
       {document.documentElement.dataset.preview === '1' && (
